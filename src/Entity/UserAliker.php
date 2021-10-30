@@ -54,6 +54,12 @@ class UserAliker implements UserInterface
     private $facts;
 
     /**
+     * @ORM\OneToMany(targetEntity=Message::class, mappedBy="userFrom
+")
+     */
+    private $messages;
+
+    /**
      * @ORM\OneToMany(targetEntity=Reaction::class, mappedBy="userAliker")
      */
     private $reactions;
