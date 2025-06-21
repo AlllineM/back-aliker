@@ -305,9 +305,11 @@ class ReactionRepository extends ServiceEntityRepository
     public function setFakeMate()
     {
         return [
-            'user_aliker_id' => 1,
-            'nick' => 'Alex',
-            'rating' => 5,
-        ];
+            0 => [
+                'user_aliker_id' => 1,
+                'nick' => 'Alex',
+                'rating' => 5,
+                ]
+            ];
     }
 }
