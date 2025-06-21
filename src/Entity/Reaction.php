@@ -15,6 +15,8 @@ class Reaction
     const SKIP = 'skip';
     const DISLIKE = 'dislike';
 
+    const FAKE_MATE_ID = 5;
+
     /**
      * @ORM\Id()
      * @ORM\GeneratedValue()

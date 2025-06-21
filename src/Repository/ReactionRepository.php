@@ -40,9 +40,17 @@ class ReactionRepository extends ServiceEntityRepository
     public function getMatchDetail($currentUserId, $alikerId)
     {
         $result = [];
-        $result['mine'] = $this->getPersonalLikes($currentUserId, $alikerId);
-        $result['yours'] = $this->getPersonalLikes($alikerId, $currentUserId);
-        $result['common'] = $this->getCommonReactions($currentUserId, $alikerId);
+        if ($alikerId == Reaction::FAKE_MATE_ID) {
+            //Если у юзера еще нет мэйтов, имитируем
+            $result['mine'] = [];
+            $result['yours'] = [];
+            $result['common'] = $this->getFakeCommonReactions($currentUserId, Reaction::FAKE_MATE_ID);
+        } else {
+            //Если мэйты есть, достаем общие факты нормально
+            $result['mine'] = $this->getPersonalLikes($currentUserId, $alikerId);
+            $result['yours'] = $this->getPersonalLikes($alikerId, $currentUserId);
+            $result['common'] = $this->getCommonReactions($currentUserId, $alikerId);
+        }
 
         return $result;
     }
@@ -189,6 +197,40 @@ class ReactionRepository extends ServiceEntityRepository
         return $stmt->fetchAll();
     }
 
+    /**
+     * Имитирует совпадение оценок. Для случая, если мэйтов еще нет
+     * @param $currentUserId
+     * @param $fakeMateId
+     * @return mixed
+     */
+    public function getFakeCommonReactions($currentUserId)
+    {
+        $conn = $this->getEntityManager()->getConnection();
+
+        $sql = '
+            with r_curr AS 
+                (SELECT fact_id, status
+                FROM reaction
+                WHERE user_aliker_id = :currentUserId
+                ORDER BY fact_id DESC 
+                LIMIT 2)
+            select 
+                fact.body, 
+                r_curr.status as current_status, 
+                r_curr.status as aliker_status
+            from r_curr
+            inner join fact on r_curr.fact_id = fact.id';
+
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            'currentUserId' => $currentUserId,
+        ]);
+
+        return $stmt->fetchAll();
+    }
+
+
     public function getCommonReactions($currentUserId, $alikerId)
     {
         $positive = '(:status_like, :status_same)';
@@ -306,9 +348,9 @@ class ReactionRepository extends ServiceEntityRepository
     {
         return [
             0 => [
-                'user_aliker_id' => 1,
+                'user_aliker_id' => Reaction::FAKE_MATE_ID,
                 'nick' => 'Alex',
-                'rating' => 5,
+                'rating' => 4,
                 ]
             ];
     }
