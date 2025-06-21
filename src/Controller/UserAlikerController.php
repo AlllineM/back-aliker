@@ -102,7 +102,7 @@ class UserAlikerController extends AlikerController
             'text'  	=> 'lsijdflsjdf',
         ];
         $result = http_build_query($query);
-        var_dump($result); die();
+
         return $this->render('base.html.twig');
     }
 
@@ -325,11 +325,15 @@ class UserAlikerController extends AlikerController
         $userId = $this->getUser()->getId();
         $doctrine = $this->getDoctrine();
 
-        $result = $doctrine->getRepository(Reaction::class)
+        $mates = $doctrine->getRepository(Reaction::class)
             ->getNewMates($userId);
 
+        if (empty($mates)) {
+            $mates = $doctrine->getRepository(Reaction::class)
+                ->setFakeMate($userId);
+        }
 
-        return $this->successResponse($result);
+        return $this->successResponse($mates);
     }
 
     /**

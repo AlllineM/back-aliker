@@ -101,6 +101,7 @@ ln -s /etc/nginx/sites-available/aliker.ru /etc/nginx/sites-enabled/aliker.ru
 FRONT_URL=aliker.ru
 
 8) Создать файлы тележных логов. Это прям надо
+(Это путь от корня проекта, не от корня сервака)
 mkdir var/log/telegram
 nano var/log/telegram/telegram_webhook_error_log.txt
 nano var/log/telegram/telegram_webhook_empty_message_log.txt

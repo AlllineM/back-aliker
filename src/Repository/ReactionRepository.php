@@ -297,4 +297,17 @@ class ReactionRepository extends ServiceEntityRepository
 
         return $stmt->fetchAll();
     }
+
+    /**
+     * На случай, если мэйтов нет, садит утку)
+     * @return array
+     */
+    public function setFakeMate()
+    {
+        return [
+            'user_aliker_id' => 1,
+            'nick' => 'Alex',
+            'rating' => 5,
+        ];
+    }
 }
