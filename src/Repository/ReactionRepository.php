@@ -205,6 +205,7 @@ class ReactionRepository extends ServiceEntityRepository
      */
     public function getFakeCommonReactions($currentUserId)
     {
+        $currentUserId = 4;
         $conn = $this->getEntityManager()->getConnection();
 
         $sql = '
